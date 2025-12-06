@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpideryTech Deobfuscator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --secondary-color: #8b5cf6;
+            --bg-color: #0f0f23;
+            --card-bg: #1a1a2e;
+            --text-color: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --success-color: #10b981;
+            --error-color: #ef4444;
+            --shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            --shadow-hover: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--bg-color) 0%, #16213e 100%);
+            color: var(--text-color);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+            align-items: start;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid var(--border-color);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .input-section {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .input-section label {
+            font-weight: 500;
+            color: var(--text-color);
+            font-size: 1.1rem;
+        }
+
+        textarea {
+            width: 100%;
+            height: 250px;
+            padding: 15px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            background: #0f0f1a;
+            color: var(--text-color);
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        textarea::placeholder {
+            color: var(--text-muted);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: 500;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-muted);
+            border: 2px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .output-section {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .output-section label {
+            font-weight: 500;
+            color: var(--text-color);
+            font-size: 1.1rem;
+        }
+
+        pre {
+            background: #0f0f1a;
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid var(--border-color);
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .status {
+            text-align: center;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: 500;
+            margin-top: 10px;
+        }
+
+        .status.success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+            border: 1px solid var(--success-color);
+        }
+
+        .status.error {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--error-color);
+            border: 1px solid var(--error-color);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            color: var(--primary-color);
+        }
+
+        .spinner {
+            border: 3px solid var(--border-color);
+            border-top: 3px solid var(--primary-color);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 10px; }
+            .header h1 { font-size: 2rem; }
+            .card { padding: 20px; }
+            .button-group { flex-direction: column; align-items: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>Spiderytech Deobfuscator</h1>
+            <p>Paste your obfuscated Lua code and instantly reveal the hidden logic. Supports Base64-encoded DATA extraction.</p>
+        </header>
+
+        <div class="card input-section">
+            <label for="inputCode">Obfuscated Lua Code</label>
+            <textarea 
+                id="inputCode" 
+                placeholder="Paste your obfuscated Lua code here (e.g., local DATA = 'base64string...'; loadstring(...)())"
+            ></textarea>
+            <div class="button-group">
+                <button class="btn-primary" onclick="deobfuscate()">🔓 Deobfuscate</button>
+                <button class="btn-secondary" onclick="clearAll()">🗑️ Clear</button>
+            </div>
+            <div id="loading" class="loading">
+                <div class="spinner"></div>
+                Processing...
+            </div>
+        </div>
+
+        <div class="card output-section" id="outputSection" style="display: none;">
+            <label for="outputCode">Deobfuscated Output</label>
+            <pre id="outputCode"></pre>
+            <div id="status"></div>
+        </div>
+    </div>
+
+    <script>
+        async function deobfuscate() {
+            const input = document.getElementById('inputCode');
+            const output = document.getElementById('outputCode');
+            const outputSection = document.getElementById('outputSection');
+            const loading = document.getElementById('loading');
+            const status = document.getElementById('status');
+
+            const code = input.value.trim();
+            if (!code) {
+                showStatus('Please paste some code first.', 'error');
+                return;
+            }
+
+            // Show loading
+            loading.style.display = 'block';
+            outputSection.style.display = 'none';
+            status.innerHTML = '';
+
+            try {
+                // Improved extraction: Handle multi-line DATA by concatenating lines
+                const lines = code.split('\n');
+                let dataStr = '';
+                let inData = false;
+                for (let line of lines) {
+                    line = line.trim();
+                    if (line.startsWith('local DATA = "') || line.startsWith('DATA = "')) {
+                        inData = true;
+                        dataStr += line.slice(line.indexOf('"') + 1);
+                        if (line.endsWith('"')) {
+                            inData = false;
+                        }
+                    } else if (inData) {
+                        if (line.startsWith('"') && line.endsWith('"')) {
+                            dataStr += line.slice(1, -1);
+                        } else if (line.startsWith('"')) {
+                            dataStr += line.slice(1);
+                        } else if (line.endsWith('"')) {
+                            dataStr += line.slice(0, -1);
+                            inData = false;
+                        } else {
+                            dataStr += line;
+                        }
+                        if (line.endsWith('"')) {
+                            inData = false;
+                        }
+                    }
+                }
+
+                if (!dataStr) {
+                    throw new Error('Could not find DATA variable. Ensure it matches the pattern: local DATA = "base64data..."');
+                }
+
+                // Clean up any escaped characters (basic handling for Lua strings)
+                dataStr = dataStr.replace(/\\(.)/g, '$1');
+
+                // Base64 decode
+                const decoded = base64Decode(dataStr.trim());
+                if (!decoded) {
+                    throw new Error('Invalid Base64 encoded DATA.');
+                }
+
+                // Display output
+                output.textContent = decoded;
+                outputSection.style.display = 'flex';
+                showStatus('Successfully deobfuscated! Copy the output below.', 'success');
+
+            } catch (error) {
+                showStatus(error.message, 'error');
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        function base64Decode(str) {
+            try {
+                // Remove any padding issues
+                str = str.replace(/[^A-Za-z0-9+/=]/g, '');
+                while (str.length % 4) {
+                    str += '=';
+                }
+                return atob(str);
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function showStatus(message, type) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = `status ${type}`;
+        }
+
+        function clearAll() {
+            document.getElementById('inputCode').value = '';
+            document.getElementById('outputCode').textContent = '';
+            document.getElementById('outputSection').style.display = 'none';
+            document.getElementById('status').innerHTML = '';
+        }
+
+        // Auto-resize textarea on input
+        document.getElementById('inputCode').addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 400) + 'px';
+        });
+
+        // Keyboard shortcut: Ctrl+Enter to deobfuscate
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'Enter') {
+                deobfuscate();
+            }
+        });
+    </script>
+</body>
+</html>
